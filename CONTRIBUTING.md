@@ -30,3 +30,12 @@ Bluetooth and non-serial USB aren't supported yet. Open an issue first so we can
 ```bash
 uv run python -m unittest discover -s tests
 ```
+
+## Sending a change
+
+1. Pick an unassigned issue with `status:approved`, or open one and wait for approval.
+2. Comment with your plan.
+3. Name your branch like `feat/short-name`, `fix/short-name` or `docs/short-name`.
+4. Open a pull request that says `Closes #<number>`. A maintainer adds the `type:*` label; the policy check fails until then.
+
+Please follow the [code of conduct](CODE_OF_CONDUCT.md) and report leaks or vulnerabilities [privately](SECURITY.md).
