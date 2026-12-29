@@ -32,12 +32,15 @@ class ProblemsTest(unittest.TestCase):
         for path, text in samples.items():
             with self.subTest(path):
                 self.assertTrue(check.problems(path, text.encode()))
+        for text in (HEADER, EMAIL, " ".join(REPLY), "/Users" + "/maria/file"):
+            with self.subTest(utf16=text):
+                self.assertTrue(check.problems("a.txt", text.encode("utf-16")))
         self.assertTrue(check.problems("h.dat", bytes.fromhex("".join(REPLY))))
 
     def test_allows_marked_fixtures_and_normal_files(self):
         self.assertEqual(check.problems("reply.hex", b"# Synthetic\n" + " ".join(REPLY).encode()), [])
         for text in ("someone@example.com", "a@users.noreply.github.com", "git@" + "github.com:org/repo",
-                     "/home/runner/x", "/Users/you/x", "C:\\Users\\runneradmin\\x"):
+                     "/home/runner/x", "https://example.com/home/page", "src/home/page", "/users/list", "/Users/you/x", "C:\\Users\\runneradmin\\x"):
             with self.subTest(text):
                 self.assertEqual(check.problems("a.md", text.encode()), [])
 

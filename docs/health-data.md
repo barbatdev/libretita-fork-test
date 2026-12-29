@@ -12,7 +12,7 @@ python3 .github/scripts/check_health_data.py
 
 **It is real.** Do not push, and do not paste it into an issue. Remove it from your commits, not only from the latest one. If you already pushed it, [report it privately](https://github.com/refactor-ia/libretita/security/advisories/new) without copying the data: closing a pull request does not erase it.
 
-**It is invented.** Write the word `synthetic` in one of the first five lines of the file. Only do this for data made up from scratch; editing a real capture does not count. Exported histories are never accepted, so build them inside the test instead. Git ignores capture files, so add a marked one with `git add -f`.
+**It is invented.** Write the word `synthetic` in one of the first five lines of the file, and change the commit that added it: a later commit does not fix the earlier version. Only do this for data made up from scratch; editing a real capture does not count. Exported histories are never accepted, so build them inside the test instead. Git ignores capture files, so add a marked one with `git add -f`.
 
 **It is a false alarm.** Open an issue that names the file and the message, not the content.
 
