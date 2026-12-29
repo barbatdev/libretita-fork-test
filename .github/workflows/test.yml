@@ -16,11 +16,11 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        python: ["3.10", "3.14"] # oldest supported and newest stable
+        python: ["3.10", "3.15"] # oldest supported and newest stable
         include:
           # One Intel job: GitHub often cancels Apple silicon jobs for lack of machines.
           - os: macos-26-intel
-            python: "3.14"
+            python: "3.15"
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
