@@ -28,8 +28,12 @@ Bluetooth and non-serial USB aren't supported yet. Open an issue first so we can
 - Add a test with synthetic frames, and document the protocol in `docs/`.
 
 ```bash
-uv run python -m unittest discover -s tests
+uv run --locked python -W error -m unittest discover -s tests
 ```
+
+GitHub runs the same command on Linux, Windows and an Intel Mac, and also installs and runs the built package. The `result` check is green only when all of them passed.
+
+If a macOS job is cancelled with "The job was not acquired by Runner", GitHub had no machine available and nothing was tested. A maintainer can re-run the failed jobs; do not treat it as passed. GitHub does not test Apple silicon for us, so say in your pull request if you tried it on one.
 
 ## Sending a change
 
