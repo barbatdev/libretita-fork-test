@@ -5,3 +5,18 @@ dist/
 .DS_Store
 # Health data must never be committed.
 *.csv
+*.csv.*
+*.tsv
+*.xls
+*.xlsx
+*.numbers
+*.ods
+*.sqlite*
+*.db
+*.pcap
+*.pcapng
+*.cap
+*.bin
+*.hex
+*.dmp
+*.log
