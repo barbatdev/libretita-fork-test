@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+dist/
+.atl/
+.DS_Store
+# Health data must never be committed.
+*.csv
