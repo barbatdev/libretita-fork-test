@@ -7,6 +7,6 @@ Libretita should let anyone connect a health meter, understand their readings an
 - **Wave 2: Ingestion and persistence.** Connect, review, save and back up, all on your own computer.
 - **Wave 3: An interface for everyone.** Clear history, trends and a sheet for the doctor.
 - **Wave 4: Community devices.** Report or add a meter, with or without coding.
-- **Wave 5: Plug in and done.** A desktop app that saves new readings when the meter is connected.
+- **Wave 5: Plug in and done.** A desktop app that saves new readings when the meter is connected, and that eventually replaces the Python command.
 
-The [coordination index](https://github.com/refactor-ia/libretita/issues/30) is the living source for order and readiness. There are no promised dates or versions.
+The [coordination index](https://github.com/refactor-ia/libretita/issues/30) is the living source for order and readiness; if the two differ, follow the index. There are no promised dates or versions.

@@ -2,6 +2,8 @@
 
 You don't need to code to help: run `libretita doctor` with your meter connected and [open an issue](https://github.com/refactor-ia/libretita/issues/new/choose).
 
+The [roadmap](ROADMAP.md) shows where the project is going.
+
 **Never publish real readings or serial numbers**, yours or anyone else's. Tests use made-up data.
 
 ## Writing a driver
