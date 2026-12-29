@@ -18,3 +18,7 @@ Repository = "https://github.com/refactor-ia/libretita"
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[tool.uv]
+# Same lockfile on every machine, and time for a malicious release to be noticed.
+exclude-newer = "7 days"

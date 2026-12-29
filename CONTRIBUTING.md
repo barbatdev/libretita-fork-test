@@ -28,5 +28,19 @@ Bluetooth and non-serial USB aren't supported yet. Open an issue first so we can
 - Add a test with synthetic frames, and document the protocol in `docs/`.
 
 ```bash
-uv run python -m unittest discover -s tests
+uv run --locked python -W error -m unittest discover -s tests
+uv build && uvx --from dist/*.whl libretita devices
 ```
+
+GitHub runs the tests on Linux, Windows and an Intel Mac, and the package check on Linux. The `result` check is green only when all of them passed.
+
+If a macOS job is cancelled with "The job was not acquired by Runner", GitHub had no machine available and nothing was tested. A maintainer can re-run the failed jobs; do not treat it as passed. GitHub does not test Apple silicon for us, so say in your pull request if you tried it on one.
+
+## Sending a change
+
+1. Pick an unassigned issue with `status:approved`, or open one and wait for approval.
+2. Comment with your plan.
+3. Name your branch like `feat/short-name`, `fix/short-name` or `docs/short-name`.
+4. Open a pull request that says `Closes #<number>`. A maintainer adds the `type:*` label; the policy check fails until then.
+
+Please follow the [code of conduct](CODE_OF_CONDUCT.md) and report leaks or vulnerabilities [privately](SECURITY.md).
