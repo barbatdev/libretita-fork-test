@@ -15,4 +15,8 @@ dist/
 *.db
 *.pcap
 *.pcapng
+*.cap
+*.bin
+*.hex
+*.dmp
 *.log

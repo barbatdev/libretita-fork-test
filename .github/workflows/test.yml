@@ -43,16 +43,35 @@ jobs:
       - run: uvx --from "$(ls "$GITHUB_WORKSPACE"/dist/*.whl)" libretita devices
         working-directory: ${{ runner.temp }}
 
+  health-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # Deleting a file later does not unpublish it.
+          persist-credentials: false
+      # A pull request is checked with the script from main (the first parent of its merge
+      # commit), so editing the script does not weaken its own check.
+      - run: |
+          script=.github/scripts/check_health_data.py
+          trusted=HEAD
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && git cat-file -e "HEAD^1:$script"; then trusted=HEAD^1; fi
+          echo "Using the script from $trusted"
+          git show "$trusted:$script" > "$RUNNER_TEMP/check_health_data.py"
+          python3 -B "$RUNNER_TEMP/check_health_data.py"
+
   # The single check to require before merging. Anything but success counts as failure.
   result:
     if: always()
-    needs: [test, package]
+    needs: [test, package, health-data]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - run: |
-          echo "test: $TEST, package: $PACKAGE"
-          [ "$TEST" = success ] && [ "$PACKAGE" = success ]
+          echo "test: $TEST, package: $PACKAGE, health data: $HEALTH_DATA"
+          [ "$TEST" = success ] && [ "$PACKAGE" = success ] && [ "$HEALTH_DATA" = success ]
         env:
           TEST: ${{ needs.test.result }}
           PACKAGE: ${{ needs.package.result }}
+          HEALTH_DATA: ${{ needs.health-data.result }}
