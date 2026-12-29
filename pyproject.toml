@@ -13,7 +13,7 @@ dependencies = ["pyserial>=3.5,<4"]
 libretita = "libretita.cli:main"
 
 [project.urls]
-Repository = "https://github.com/barbatdev/libretita"
+Repository = "https://github.com/refactor-ia/libretita"
 
 [build-system]
 requires = ["hatchling"]

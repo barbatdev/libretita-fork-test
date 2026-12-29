@@ -9,7 +9,7 @@
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/), connect your meter and run:
 
 ```bash
-uvx --from git+https://github.com/barbatdev/libretita libretita import
+uvx --from git+https://github.com/refactor-ia/libretita libretita import
 ```
 
 Readings are saved to `Libretita/mediciones.csv` in your home folder, which opens in Excel, Numbers or Google Sheets. Run it as often as you like: it only adds what's new and keeps readings the meter has since deleted.
@@ -42,12 +42,12 @@ Blood pressure monitors, oximeters and ketone meters are welcome. **Have one? [H
 3. Ejecutá:
 
    ```bash
-   uvx --from git+https://github.com/barbatdev/libretita libretita import
+   uvx --from git+https://github.com/refactor-ia/libretita libretita import
    ```
 
 Tus mediciones quedan en `Libretita/mediciones.csv`, dentro de tu carpeta personal, y se abren con Excel, Numbers o Google Sheets. Podés repetirlo cuando quieras: solo agrega lo nuevo.
 
-Por ahora funciona con el **VivaChek Ino (VGM01) en mg/dL**, probado en macOS. ¿Tenés un tensiómetro, un oxímetro u otro medidor? [Ayudanos a sumarlo](https://github.com/barbatdev/libretita/issues/new/choose); no hace falta programar.
+Por ahora funciona con el **VivaChek Ino (VGM01) en mg/dL**, probado en macOS. ¿Tenés un tensiómetro, un oxímetro u otro medidor? [Ayudanos a sumarlo](https://github.com/refactor-ia/libretita/issues/new/choose); no hace falta programar.
 
 **No es un dispositivo médico** ni tiene relación con los fabricantes. No lo uses para decidir tratamientos y compará los valores con la pantalla de tu medidor.
 
