@@ -1,0 +1,49 @@
+---
+constitution: v1
+project: refactor-ia/libretita
+amended: 2026-12-29
+---
+
+## Stack
+
+mandatory: Reading data, drivers and storage must work without any particular interface. Rationale: the same tested core has to serve the web, the desktop and the command line.
+
+Use TypeScript and React with the RefactorIA design system for the new interface, web first and Tauri later. Rationale: this is the approved direction, but it becomes mandatory only if the browser can read a real meter (#6).
+
+## Conventions
+
+mandatory: Every change starts from an approved issue and is merged by a person. Rationale: agents can write and review, but someone must answer for health software.
+
+mandatory: User-facing text must make sense to someone who does not code. Rationale: this project is for people with meters, not only for developers.
+
+Write code, issues and documentation in English, and offer the interface in Spanish and English. Rationale: this opens the project to more contributors without leaving out its first users.
+
+## Security Restrictions
+
+mandatory: Never publish real readings, meter serial numbers, raw captures from a person's meter or other personal data. This covers code, tests, fixtures, documentation, screenshots, logs, commits, issues, pull requests and social posts. Rationale: health data cannot be reliably withdrawn once it is public.
+
+mandatory: Health data stays on the person's device unless they explicitly choose to send it, after seeing exactly what will be sent. Rationale: people must be able to trust Libretita without trusting a server.
+
+mandatory: Send meters only documented read commands. Never probe unknown commands or send one that could write, erase or change settings. Rationale: a mistake could destroy someone's only copy of their history.
+
+mandatory: Drivers are reviewed and shipped with the project, never downloaded while it runs. Rationale: a driver can access both a device and health data.
+
+## Testing Standards
+
+mandatory: Test data is invented and clearly marked as synthetic. Rationale: changing a few fields does not prove that a real capture is anonymous.
+
+mandatory: Every driver has tests for valid, corrupt, incomplete and unknown data. Rationale: failures at this boundary can become wrong health values.
+
+mandatory: A meter is called verified only after someone compares its readings with its screen. Rationale: synthetic tests cannot prove that a real device behaves as expected.
+
+mandatory: Report checks that did not run or could not run as such, never as passed. Rationale: missing evidence is not success.
+
+## Technical Decisions
+
+mandatory: Reject unknown units, kinds, checksums and formats instead of guessing. Rationale: a wrong health value is worse than no value.
+
+mandatory: Libretita records and presents readings. It does not diagnose, recommend treatment or raise medical alarms. Rationale: it is not a medical device.
+
+mandatory: People can always export their complete history in an open format. Rationale: their data belongs to them, even if they stop using Libretita.
+
+mandatory: Updates and repeated imports never silently remove or change saved readings. Rationale: the meter may have already deleted the original.
