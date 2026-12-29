@@ -9,7 +9,7 @@ description: "Importa mediciones de medidores de salud conectados por USB (hoy, 
 2. Ejecutá con un timeout mayor a 150 s. Espera al medidor hasta 2 minutos, no hagas polling:
 
    ```bash
-   uvx --from git+https://github.com/barbatdev/libretita libretita import
+   uvx --from git+https://github.com/refactor-ia/libretita libretita import
    ```
 
 3. Contá cuántas mediciones nuevas hay y mostralas con fecha y valor. Si son 0, ya estaba al día.
