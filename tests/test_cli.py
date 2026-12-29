@@ -65,7 +65,7 @@ class CliTest(unittest.TestCase):
         problem, out, _ = self.import_from(good_meter())
         self.assertIsNone(problem)
         self.assertEqual(out.replace(str(self.path), "FILE"),
-                         "VivaChek Ino (VGM01): 0 nuevas, 2 en total\nGuardado en FILE\n")
+                         "VivaChek Ino (VGM01): 0 nuevas, 2 en total\nTu historial está en FILE\n")
         self.assertEqual(self.path.read_bytes(), before)
 
     def test_import_output_never_contains_readings(self):
@@ -79,6 +79,7 @@ class CliTest(unittest.TestCase):
     def test_errors_never_contain_the_record(self):
         good = RECORDS[0]
         bad_records = {"unknown format": good[:8] + b"\x99", "bad date": good[:1] + b"\x0d" + good[2:],
+                       "bad value": good[:6] + b"\x64" + good[7:], "bad flags": good[:7] + b"\x01" + good[8:],
                        "too short": good[:8], "too long": good + b"\x00"}
         for name, record in bad_records.items():
             with self.subTest(name):
@@ -107,7 +108,7 @@ class CliTest(unittest.TestCase):
     def test_import_recovers_when_the_port_is_busy_at_first(self):
         problem, out, err = self.import_from([cli.serial.SerialException("could not open port PRIVATE-PORT"), good_meter()], wait="60")
         self.assertIsNone(problem)
-        self.assertIn("no pude conectarme", err)
+        self.assertIn("falló la conexión", err)
         self.assertIn("Espero...", err)
         self.assertNotIn("PRIVATE-PORT", err)
         self.assertIn("2 nuevas, 2 en total", out)
@@ -132,7 +133,30 @@ class CliTest(unittest.TestCase):
 
     def test_skill_keeps_agents_away_from_the_history(self):
         skill = Path(__file__).parents[1] / "skills" / "libretita" / "SKILL.md"
-        self.assertIn("No abras, leas, resumas ni analices el historial", skill.read_text(encoding="utf-8"))
+        text = skill.read_text(encoding="utf-8")
+        self.assertIn("Informá solo cuántas mediciones nuevas hay y dónde quedó el archivo", text)
+        self.assertIn("No abras, leas, resumas ni analices el historial", text)
+        self.assertNotIn("mostralas", text)
+
+    def test_windows_errors_hide_the_home_folder(self):
+        home = "\\".join(("C:", "Users", "Synthetic"))
+        with patch.object(cli.Path, "home", return_value=home):
+            self.assertEqual(cli.without_home(home + "\\x.csv"), "~\\x.csv")
+            self.assertEqual(cli.without_home(f"denied: {(home + chr(92) + 'x.csv').lower()!r}"), r"denied: '~\\x.csv'")
+            self.assertEqual(cli.without_home(home + "2\\x.csv"), home + "2\\x.csv")
+
+    def test_damaged_history_is_explained_and_untouched(self):
+        damaged = ",".join(history.Reading._fields).encode() + b"\n\xff\xfe\n"
+        self.path.write_bytes(damaged)
+        problem, out, err = self.import_from(good_meter())
+        self.assertIn("está dañado", problem)
+        self.assertEqual((out, err, self.path.read_bytes()), ("", "", damaged))
+
+    def test_empty_meter_does_not_mention_a_missing_file(self):
+        problem, out, _ = self.import_from(good_meter([]))
+        self.assertIsNone(problem)
+        self.assertEqual(out, "VivaChek Ino (VGM01): 0 nuevas, 0 en total\n")
+        self.assertFalse(self.path.exists())
 
     def test_import_refuses_a_file_it_did_not_write(self):
         self.path.write_text("my,own,file\n", encoding="utf-8")

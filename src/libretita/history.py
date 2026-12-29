@@ -17,13 +17,15 @@ def load(path):
     if not path.exists():
         return []
     with path.open(newline="", encoding="utf-8") as file:
-        rows = csv.reader(file)
-        if next(rows, None) != list(Reading._fields):
-            raise MeterError(f"{path} tiene otro formato; no lo toco.")
         try:
+            rows = csv.reader(file)
+            if next(rows, None) != list(Reading._fields):
+                raise MeterError(f"{path} tiene otro formato; no lo toco.")
             return [Reading(*row) for row in rows]
         except TypeError:
             raise MeterError(f"{path} tiene filas incompletas; no lo toco.") from None
+        except (csv.Error, UnicodeDecodeError):
+            raise MeterError(f"{path} está dañado o tiene otro formato; no lo toco.") from None
 
 
 def save(path, readings):

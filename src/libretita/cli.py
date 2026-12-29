@@ -1,5 +1,6 @@
 import argparse
 import platform
+import re
 import sys
 import time
 from importlib.metadata import version
@@ -15,7 +16,10 @@ from .model import MeterError
 
 def without_home(text):
     """Hide the home folder, which usually contains the person's name."""
-    return str(text).replace(str(Path.home()), "~")
+    home = str(Path.home())
+    for form in (home, home.replace("\\", "\\\\")):  # Windows errors double the backslashes
+        text = re.sub(re.escape(form) + r"(?=[\\/]|$)", "~", str(text), flags=re.IGNORECASE)
+    return text
 
 
 def find_meters(drivers):
@@ -40,14 +44,14 @@ def read_meter(drivers, wait):
                     port.reset_input_buffer()
                     return driver, driver.read(port)
             except serial.SerialException:  # its text includes the port name, which may identify the meter
-                problem = (f"Veo el {driver.NAME}, pero no pude conectarme. Cerrá otros programas que lo usen, "
-                           "o desenchufalo y volvé a conectarlo.")
+                problem = (f"Veo el {driver.NAME}, pero falló la conexión. Desenchufalo, volvé a "
+                           "conectarlo y cerrá otros programas que lo usen.")
             except MeterError as error:
                 problem = f"Veo el {driver.NAME}, pero no lo pude leer ({error}). {driver.HELP}"
         if time.monotonic() >= deadline:
             raise MeterError(problem)
         if problem != shown:
-            print(problem, "Espero...", file=sys.stderr, flush=True)
+            print(without_home(problem), "Espero...", file=sys.stderr, flush=True)
             shown = problem
         time.sleep(1)
 
@@ -60,7 +64,8 @@ def import_readings(args):
     if added:
         history.save(args.output, merged)
     print(f"{driver.NAME}: {len(added)} nuevas, {len(merged)} en total")
-    print(f"Guardado en {without_home(args.output)}")
+    if merged:
+        print(f"{'Guardado' if added else 'Tu historial está'} en {without_home(args.output)}")
     if added and not saved:
         print("Es la primera vez: abrí el archivo y compará un par de valores con la pantalla del medidor.")
 

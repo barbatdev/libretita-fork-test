@@ -27,4 +27,4 @@ El historial queda en `~/Libretita/mediciones.csv`. Repetir no duplica ni borra.
 
 - **No ve el medidor:** probar otro cable; muchos solo cargan. Funciona a través de un hub.
 - **Lo ve pero no lo lee:** ponerlo en modo PC, o desenchufar y volver a conectar.
-- **Es otro modelo:** ejecutar `libretita doctor` en lugar de `import`. El reporte no incluye datos personales y sirve para pedir soporte en el repo.
+- **Es otro modelo:** ejecutar el mismo comando con `doctor` en lugar de `import`. El reporte no incluye datos personales y sirve para pedir soporte en el repo.
