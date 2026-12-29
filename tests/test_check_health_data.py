@@ -25,6 +25,7 @@ class ProblemsTest(unittest.TestCase):
             "usb.log": "bytes", "a.md": " ".join(REPLY), "b.py": "".join(REPLY),
             "c.py": "".join("\\x" + b for b in REPLY), "d.py": ", ".join("0x" + b for b in REPLY),
             "e.md": "/Users" + "/maria/file", "f.md": "C:\\" + "Users\\maria", "g.md": EMAIL,
+            "h.md": "someone" + "@" + "myexample.com",
         }
         for path, text in samples.items():
             with self.subTest(path):
@@ -41,6 +42,10 @@ class ProblemsTest(unittest.TestCase):
 
 
 class HistoryTest(unittest.TestCase):
+    def test_rejects_extra_arguments_instead_of_ignoring_them(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(check.main(["HEAD~1", "HEAD"]), 2)
+
     def test_finds_deleted_file_without_printing_its_content(self):
         with tempfile.TemporaryDirectory() as folder:
             def git(*args):

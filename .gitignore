@@ -7,7 +7,10 @@ dist/
 *.csv
 *.csv.*
 *.tsv
+*.xls
 *.xlsx
+*.numbers
+*.ods
 *.sqlite*
 *.db
 *.pcap

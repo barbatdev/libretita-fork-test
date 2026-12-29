@@ -13,11 +13,11 @@ CAPTURES = {".pcap", ".pcapng", ".cap", ".bin", ".hex", ".log", ".dmp"}
 MARKER = "synthetic"
 
 HISTORY_HEADER = re.compile(r"time\W{1,5}kind\W{1,5}value\W{1,5}unit\W{1,5}pulse\W{1,5}device\W{1,5}serial", re.I)
-# Start of a VivaChek reply, whether written as plain hex, with separators, or with 0x or \\x prefixes.
+# Start of a VivaChek reply, whether written as plain hex, with separators, or with 0x or \x prefixes.
 _SEP = r"(?:\\x|0x|[\s,:_-])*"
 METER_REPLY = re.compile(_SEP.join(["7b", "01", "20", "01", "10"]), re.I)
 HOME_PATH = re.compile(r"(?:/Users|/home|[A-Z]:\\{1,2}Users)[/\\]{1,2}(?!runner\b|you\b|user\b|name\b)\w", re.I)
-EMAIL = re.compile(r"[\w.+-]+@([\w-]+(?:\.[\w-]+)*\.[a-z]{2,})\b", re.I)
+EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]+@([\w-]+(?:\.[\w-]+)*\.[a-z]{2,})\b", re.I)
 SAFE_EMAIL_DOMAINS = ("users.noreply.github.com", "example.com", "example.org")
 
 
@@ -37,7 +37,7 @@ def problems(path, data):
         found.append("contains a meter reply without the synthetic marker")
     if HOME_PATH.search(text):
         found.append("contains a path from someone's home folder")
-    if any(not m[1].lower().endswith(SAFE_EMAIL_DOMAINS) for m in EMAIL.finditer(text)):
+    if any(m[1].lower() not in SAFE_EMAIL_DOMAINS for m in EMAIL.finditer(text)):
         found.append("contains an email address")
     return found
 
@@ -61,6 +61,9 @@ def committed_files(revisions):
 
 
 def main(argv):
+    if len(argv) > 1:
+        print("Pass a single revision range, for example origin/main..HEAD")
+        return 2
     failed = False
     count = 0
     for commit, path, data in committed_files(argv[0] if argv else "HEAD"):
