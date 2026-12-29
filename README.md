@@ -31,7 +31,8 @@ Blood pressure monitors, oximeters and ketone meters are welcome. **Have one? [H
 - Not a medical device. Don't use it to make treatment decisions, and check values against your meter's screen.
 - Not affiliated with VivaChek or any other manufacturer.
 - Your readings stay on your computer. The file is not encrypted.
-- No AI reads or analyzes your readings. The command shows only how many it saved. If you open the file with an AI assistant, its provider may receive them.
+- Libretita does not use AI to read or analyze your readings. The command shows only how many it saved; open the file yourself to see them.
+- An AI assistant can run the command for you with [our skill](skills/libretita/SKILL.md) and sees only that count. Do not ask it to open the file, because its provider may receive your readings. If you copied the skill before this change, replace it.
 - Times come from the meter's own clock.
 
 ## Español
@@ -50,7 +51,7 @@ Tus mediciones quedan en `Libretita/mediciones.csv`, dentro de tu carpeta person
 
 Por ahora funciona con el **VivaChek Ino (VGM01) en mg/dL**, probado en macOS. ¿Tenés un tensiómetro, un oxímetro u otro medidor? [Ayudanos a sumarlo](https://github.com/refactor-ia/libretita/issues/new/choose); no hace falta programar.
 
-**Ninguna IA lee ni analiza tus mediciones.** El comando solo muestra cuántas guardó; para verlas, abrí el archivo. Si lo abrís con un asistente de IA, su proveedor puede recibirlas.
+**Libretita no usa IA para leer ni analizar tus mediciones.** El comando solo muestra cuántas guardó; para verlas, abrí vos el archivo. Un asistente de IA puede ejecutar el comando con [nuestra skill](skills/libretita/SKILL.md) y ve solo esa cantidad. No le pidas que abra el archivo, porque su proveedor puede recibir tus mediciones. Si copiaste la skill antes de este cambio, reemplazala.
 
 **No es un dispositivo médico** ni tiene relación con los fabricantes. No lo uses para decidir tratamientos y compará los valores con la pantalla de tu medidor.
 

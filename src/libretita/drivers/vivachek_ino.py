@@ -61,7 +61,7 @@ def parse_record(data, serial):
     # Fail on anything not seen before: a wrong health value is worse than no value.
     # Errors never include the record, because it holds the date and the value.
     if len(data) != 9 or data[6] > 99 or data[7] != 0 or data[8] not in SAMPLE_KINDS:
-        raise MeterError("medición con formato desconocido")
+        raise MeterError(f"medición con formato desconocido, largo {len(data)}")
     try:
         when = datetime(2000 + data[0], *data[1:5])
     except ValueError:

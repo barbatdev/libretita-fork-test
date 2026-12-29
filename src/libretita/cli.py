@@ -13,6 +13,11 @@ from .drivers import load_drivers
 from .model import MeterError
 
 
+def without_home(text):
+    """Hide the home folder, which usually contains the person's name."""
+    return str(text).replace(str(Path.home()), "~")
+
+
 def find_meters(drivers):
     return [(driver, port.device) for port in list_ports.comports() for driver in drivers
             if (port.vid, port.pid) in driver.USB_IDS]
@@ -34,7 +39,10 @@ def read_meter(drivers, wait):
                     time.sleep(0.5)
                     port.reset_input_buffer()
                     return driver, driver.read(port)
-            except (MeterError, serial.SerialException) as error:
+            except serial.SerialException:  # its text includes the port name, which may identify the meter
+                problem = (f"Veo el {driver.NAME}, pero no pude conectarme. Cerrá otros programas que lo usen, "
+                           "o desenchufalo y volvé a conectarlo.")
+            except MeterError as error:
                 problem = f"Veo el {driver.NAME}, pero no lo pude leer ({error}). {driver.HELP}"
         if time.monotonic() >= deadline:
             raise MeterError(problem)
@@ -52,7 +60,7 @@ def import_readings(args):
     if added:
         history.save(args.output, merged)
     print(f"{driver.NAME}: {len(added)} nuevas, {len(merged)} en total")
-    print(f"Guardado en {args.output}")
+    print(f"Guardado en {without_home(args.output)}")
     if added and not saved:
         print("Es la primera vez: abrí el archivo y compará un par de valores con la pantalla del medidor.")
 
@@ -90,6 +98,6 @@ def main():
     try:
         args.run(args)
     except (MeterError, OSError) as error:
-        sys.exit(f"Error: {error}")
+        sys.exit(f"Error: {without_home(error)}")
     except KeyboardInterrupt:
         sys.exit("Cancelado.")

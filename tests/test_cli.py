@@ -64,7 +64,8 @@ class CliTest(unittest.TestCase):
         before = self.path.read_bytes()
         problem, out, _ = self.import_from(good_meter())
         self.assertIsNone(problem)
-        self.assertIn("0 nuevas, 2 en total", out)
+        self.assertEqual(out.replace(str(self.path), "FILE"),
+                         "VivaChek Ino (VGM01): 0 nuevas, 2 en total\nGuardado en FILE\n")
         self.assertEqual(self.path.read_bytes(), before)
 
     def test_import_output_never_contains_readings(self):
@@ -84,7 +85,7 @@ class CliTest(unittest.TestCase):
                 problem, out, err = self.import_from(good_meter([record]))
                 self.assertEqual((problem, out, err), (
                     "Error: Veo el VivaChek Ino (VGM01), pero no lo pude leer "
-                    f"(medición con {'fecha inválida' if name == 'bad date' else 'formato desconocido'}). {ino.HELP}",
+                    f"(medición con {'fecha inválida' if name == 'bad date' else f'formato desconocido, largo {len(record)}'}). {ino.HELP}",
                     "", ""))
                 self.assertFalse(self.path.exists())
 
@@ -104,11 +105,34 @@ class CliTest(unittest.TestCase):
         self.assertEqual(self.path.read_bytes(), before)
 
     def test_import_recovers_when_the_port_is_busy_at_first(self):
-        problem, out, err = self.import_from([cli.serial.SerialException("busy"), good_meter()], wait="60")
+        problem, out, err = self.import_from([cli.serial.SerialException("could not open port PRIVATE-PORT"), good_meter()], wait="60")
         self.assertIsNone(problem)
-        self.assertIn("(busy)", err)
+        self.assertIn("no pude conectarme", err)
         self.assertIn("Espero...", err)
+        self.assertNotIn("PRIVATE-PORT", err)
         self.assertIn("2 nuevas, 2 en total", out)
+
+    def test_retry_messages_never_contain_meter_data(self):
+        record = RECORDS[0]
+        wrong_header = FakeSerial(b"\x7b" + record[:8])
+        problem, _, err = self.import_from([good_meter([record + b"\x00"]), wrong_header, good_meter()], wait="60")
+        self.assertIsNone(problem)
+        self.assertEqual(err, "".join(
+            f"Veo el {ino.NAME}, pero no lo pude leer ({reason}). {ino.HELP} Espero...\n"
+            for reason in ("medición con formato desconocido, largo 10", "cabecera inesperada")))
+
+    def test_messages_hide_the_home_folder(self):
+        with patch.object(cli.Path, "home", return_value=self.path.parent):
+            _, out, _ = self.import_from(good_meter())
+            self.path.write_text("my,own,file\n", encoding="utf-8")
+            problem, _, _ = self.import_from(good_meter())
+        self.assertIn("Guardado en ~", out)
+        for text in (out, problem):
+            self.assertNotIn(str(self.path.parent), text)
+
+    def test_skill_keeps_agents_away_from_the_history(self):
+        skill = Path(__file__).parents[1] / "skills" / "libretita" / "SKILL.md"
+        self.assertIn("No abras, leas, resumas ni analices el historial", skill.read_text(encoding="utf-8"))
 
     def test_import_refuses_a_file_it_did_not_write(self):
         self.path.write_text("my,own,file\n", encoding="utf-8")
