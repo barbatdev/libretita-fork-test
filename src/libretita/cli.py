@@ -17,8 +17,9 @@ from .model import MeterError
 def without_home(text):
     """Hide the home folder, which usually contains the person's name."""
     home = str(Path.home())
-    for form in (home, home.replace("\\", "\\\\")):  # Windows errors double the backslashes
-        text = re.sub(re.escape(form) + r"(?=[\\/]|$)", "~", str(text), flags=re.IGNORECASE)
+    # Windows errors double the backslashes, and Windows also accepts forward slashes.
+    for form in (home, home.replace("\\", "\\\\"), home.replace("\\", "/")):
+        text = re.sub(re.escape(form) + r"(?![\w-])", "~", str(text), flags=re.IGNORECASE)
     return text
 
 
@@ -43,7 +44,7 @@ def read_meter(drivers, wait):
                     time.sleep(0.5)
                     port.reset_input_buffer()
                     return driver, driver.read(port)
-            except serial.SerialException:  # its text includes the port name, which may identify the meter
+            except OSError:  # includes SerialException; its text includes the port name, which may identify the meter
                 problem = (f"Veo el {driver.NAME}, pero falló la conexión. Desenchufalo, volvé a "
                            "conectarlo y cerrá otros programas que lo usen.")
             except MeterError as error:

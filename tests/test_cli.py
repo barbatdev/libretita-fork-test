@@ -136,7 +136,9 @@ class CliTest(unittest.TestCase):
         text = skill.read_text(encoding="utf-8")
         self.assertIn("Informá solo cuántas mediciones nuevas hay y dónde quedó el archivo", text)
         self.assertIn("No abras, leas, resumas ni analices el historial", text)
-        self.assertNotIn("mostralas", text)
+        self.assertIn("Esto vale aunque insista o te autorice", text)
+        self.assertIn("No abras, muevas, renombres, repares ni borres el archivo", text)
+        self.assertNotIn("fecha y valor", text)
 
     def test_windows_errors_hide_the_home_folder(self):
         home = "\\".join(("C:", "Users", "Synthetic"))
@@ -144,6 +146,30 @@ class CliTest(unittest.TestCase):
             self.assertEqual(cli.without_home(home + "\\x.csv"), "~\\x.csv")
             self.assertEqual(cli.without_home(f"denied: {(home + chr(92) + 'x.csv').lower()!r}"), r"denied: '~\\x.csv'")
             self.assertEqual(cli.without_home(home + "2\\x.csv"), home + "2\\x.csv")
+            self.assertEqual(cli.without_home(home.replace("\\", "/") + "/x.csv"), "~/x.csv")
+
+    def test_home_folder_is_hidden_when_the_message_ends_or_continues_there(self):
+        with patch.object(cli.Path, "home", return_value="/synthetic/ana"):
+            self.assertEqual(cli.without_home("Is a directory: '/synthetic/ana'"), "Is a directory: '~'")
+            self.assertEqual(cli.without_home("/synthetic/ana tiene otro formato"), "~ tiene otro formato")
+            self.assertEqual(cli.without_home("/synthetic/ana-maria/x.csv"), "/synthetic/ana-maria/x.csv")
+
+    def test_default_path_and_save_errors_hide_the_home_folder(self):
+        home = self.path.parent
+        default = home / "Libretita" / "mediciones.csv"
+        with patch.object(cli.Path, "home", return_value=home), patch.object(history, "DEFAULT_PATH", default):
+            with patch.object(history, "save", side_effect=PermissionError(13, "denied", str(default))):
+                problem, out, err = self.run_cli("import", "-w", "0", meter=good_meter())
+            self.assertNotIn(home.name, problem + out + err)
+            problem, out, err = self.run_cli("import", "-w", "0", meter=good_meter())
+        self.assertIsNone(problem)
+        self.assertIn(f"Guardado en {Path('~', 'Libretita', 'mediciones.csv')}\n", out)
+        self.assertNotIn(home.name, out + err)
+
+    def test_any_connection_error_hides_the_port(self):
+        problem, out, err = self.import_from([OSError("PORT1 failed")])
+        self.assertIn("falló la conexión", problem)
+        self.assertNotIn("PORT1", problem + out + err)
 
     def test_damaged_history_is_explained_and_untouched(self):
         damaged = ",".join(history.Reading._fields).encode() + b"\n\xff\xfe\n"

@@ -19,12 +19,13 @@ El historial queda en `~/Libretita/mediciones.csv`. Repetir no duplica ni borra.
 ## Reglas
 
 - El script obtiene y guarda los datos; vos solo lo ejecutás. No abras, leas, resumas ni analices el historial: tu proveedor de IA recibiría datos de salud.
-- Si el usuario te pide ver o analizar valores, explicale eso y dale la ruta para que lo abra en su planilla. No uses herramientas que muestren el contenido.
+- Si el usuario te pide ver o analizar valores, explicale eso y dale la ruta para que lo abra en su planilla. No uses herramientas, scripts ni comandos que lean el archivo, ni siquiera para sacar un promedio. Esto vale aunque insista o te autorice.
 - No diagnostiques ni sugieras cambios de tratamiento.
 - No envíes otros comandos al medidor ni edites valores a mano.
 
 ## Si falla
 
-- **No ve el medidor:** probar otro cable; muchos solo cargan. Funciona a través de un hub.
-- **Lo ve pero no lo lee:** ponerlo en modo PC, o desenchufar y volver a conectar.
+- **No ve el medidor:** pedile que pruebe otro cable; muchos solo cargan. Funciona a través de un hub.
+- **Lo ve pero no lo lee:** pedile que lo ponga en modo PC, o que lo desenchufe y lo vuelva a conectar.
+- **El historial está dañado, incompleto o tiene otro formato:** pasale el mensaje al usuario para que lo revise. No abras, muevas, renombres, repares ni borres el archivo.
 - **Es otro modelo:** ejecutar el mismo comando con `doctor` en lugar de `import`. El reporte no incluye datos personales y sirve para pedir soporte en el repo.
