@@ -45,19 +45,16 @@ def read_meter(drivers, wait):
 
 
 def import_readings(args):
+    """Save new readings and print only counts: whoever runs this, even an AI agent, sees its output."""
     saved = history.load(args.output)
     driver, incoming = read_meter(load_drivers(), args.wait)
     merged, added = history.merge(saved, incoming)
     if added:
         history.save(args.output, merged)
     print(f"{driver.NAME}: {len(added)} nuevas, {len(merged)} en total")
-    for r in added[:10]:
-        print(f"  {r.time}  {r.value} {r.unit}  {r.kind}" + (f"  pulso {r.pulse}" if r.pulse else ""))
-    if len(added) > 10:
-        print(f"  ... y {len(added) - 10} más")
     print(f"Guardado en {args.output}")
     if added and not saved:
-        print("Es la primera vez: compará un par de valores con la pantalla del medidor.")
+        print("Es la primera vez: abrí el archivo y compará un par de valores con la pantalla del medidor.")
 
 
 def doctor(args):

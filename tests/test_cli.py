@@ -67,6 +67,27 @@ class CliTest(unittest.TestCase):
         self.assertIn("0 nuevas, 2 en total", out)
         self.assertEqual(self.path.read_bytes(), before)
 
+    def test_import_output_never_contains_readings(self):
+        """An AI agent may run the command, so its output must not carry health data."""
+        problem, out, err = self.import_from(good_meter())
+        self.assertIsNone(problem)
+        shown = (out + err).replace(str(self.path), "FILE")
+        self.assertEqual(shown, "VivaChek Ino (VGM01): 2 nuevas, 2 en total\nGuardado en FILE\n"
+                         "Es la primera vez: abrí el archivo y compará un par de valores con la pantalla del medidor.\n")
+
+    def test_errors_never_contain_the_record(self):
+        good = RECORDS[0]
+        bad_records = {"unknown format": good[:8] + b"\x99", "bad date": good[:1] + b"\x0d" + good[2:],
+                       "too short": good[:8], "too long": good + b"\x00"}
+        for name, record in bad_records.items():
+            with self.subTest(name):
+                problem, out, err = self.import_from(good_meter([record]))
+                self.assertEqual((problem, out, err), (
+                    "Error: Veo el VivaChek Ino (VGM01), pero no lo pude leer "
+                    f"(medición con {'fecha inválida' if name == 'bad date' else 'formato desconocido'}). {ino.HELP}",
+                    "", ""))
+                self.assertFalse(self.path.exists())
+
     @unittest.skipIf(os.name == "nt", "Windows has no owner-only file mode")
     def test_history_is_readable_only_by_its_owner(self):
         self.import_from(good_meter())

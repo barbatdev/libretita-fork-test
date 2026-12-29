@@ -31,6 +31,7 @@ Blood pressure monitors, oximeters and ketone meters are welcome. **Have one? [H
 - Not a medical device. Don't use it to make treatment decisions, and check values against your meter's screen.
 - Not affiliated with VivaChek or any other manufacturer.
 - Your readings stay on your computer. The file is not encrypted.
+- No AI reads or analyzes your readings. The command shows only how many it saved. If you open the file with an AI assistant, its provider may receive them.
 - Times come from the meter's own clock.
 
 ## Español
@@ -48,6 +49,8 @@ Blood pressure monitors, oximeters and ketone meters are welcome. **Have one? [H
 Tus mediciones quedan en `Libretita/mediciones.csv`, dentro de tu carpeta personal, y se abren con Excel, Numbers o Google Sheets. Podés repetirlo cuando quieras: solo agrega lo nuevo.
 
 Por ahora funciona con el **VivaChek Ino (VGM01) en mg/dL**, probado en macOS. ¿Tenés un tensiómetro, un oxímetro u otro medidor? [Ayudanos a sumarlo](https://github.com/refactor-ia/libretita/issues/new/choose); no hace falta programar.
+
+**Ninguna IA lee ni analiza tus mediciones.** El comando solo muestra cuántas guardó; para verlas, abrí el archivo. Si lo abrís con un asistente de IA, su proveedor puede recibirlas.
 
 **No es un dispositivo médico** ni tiene relación con los fabricantes. No lo uses para decidir tratamientos y compará los valores con la pantalla de tu medidor.
 
