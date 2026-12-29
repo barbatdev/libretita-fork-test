@@ -44,7 +44,7 @@ class CliTest(unittest.TestCase):
         out, err, problem = io.StringIO(), io.StringIO(), None
         with patch.object(sys, "argv", ["libretita", *args]), patch.object(cli.time, "sleep"), \
                 patch.object(cli.list_ports, "comports", return_value=list(ports)), \
-                patch.object(cli.serial, "Serial", return_value=meter), \
+                patch.object(cli.serial, "Serial", side_effect=meter if isinstance(meter, list) else [meter]), \
                 contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             try:
                 cli.main()
@@ -52,8 +52,8 @@ class CliTest(unittest.TestCase):
                 problem = stop.code
         return problem, out.getvalue(), err.getvalue()
 
-    def import_from(self, meter, **options):
-        return self.run_cli("import", "-w", "0", "-o", str(self.path), meter=meter, **options)
+    def import_from(self, meter, wait="0", **options):
+        return self.run_cli("import", "-w", wait, "-o", str(self.path), meter=meter, **options)
 
     def test_import_saves_readings_and_repeating_it_adds_nothing(self):
         problem, out, _ = self.import_from(good_meter())
@@ -81,6 +81,18 @@ class CliTest(unittest.TestCase):
         self.assertIn(ino.HELP, problem)
         self.assertEqual(out, "")
         self.assertEqual(self.path.read_bytes(), before)
+
+    def test_import_recovers_when_the_port_is_busy_at_first(self):
+        problem, out, err = self.import_from([cli.serial.SerialException("busy"), good_meter()], wait="60")
+        self.assertIsNone(problem)
+        self.assertIn("(busy)", err)
+        self.assertIn("Espero...", err)
+        self.assertIn("2 nuevas, 2 en total", out)
+
+    def test_import_refuses_a_file_it_did_not_write(self):
+        self.path.write_text("my,own,file\n", encoding="utf-8")
+        self.assertIn("no lo toco", self.import_from(good_meter())[0])
+        self.assertEqual(self.path.read_text(encoding="utf-8"), "my,own,file\n")
 
     def test_import_explains_missing_and_multiple_meters(self):
         self.assertIn("No veo ningún medidor", self.import_from(None, ports=())[0])
