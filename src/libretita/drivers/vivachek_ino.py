@@ -50,7 +50,7 @@ def read_frame(port):
         raise MeterError("inicio de trama inválido")
     head = exact(8)
     if head[:4] != METER_HEADER:
-        raise MeterError(f"cabecera inesperada: {head.hex(' ')}")
+        raise MeterError("cabecera inesperada")
     data = exact(int.from_bytes(head[6:8], "big"))
     if exact(5) != crc_bytes(head + data) + b"\x7d":
         raise MeterError("CRC inválido")
@@ -59,12 +59,13 @@ def read_frame(port):
 
 def parse_record(data, serial):
     # Fail on anything not seen before: a wrong health value is worse than no value.
+    # Errors never include the record, because it holds the date and the value.
     if len(data) != 9 or data[6] > 99 or data[7] != 0 or data[8] not in SAMPLE_KINDS:
-        raise MeterError(f"medición con formato desconocido: {data.hex(' ')}")
+        raise MeterError(f"medición con formato desconocido, largo {len(data)}")
     try:
         when = datetime(2000 + data[0], *data[1:5])
     except ValueError:
-        raise MeterError(f"fecha inválida: {data.hex(' ')}") from None
+        raise MeterError("medición con fecha inválida") from None
     value = data[5] * 100 + data[6]  # base 100, not a 16-bit integer
     return Reading(when.isoformat(" ", "minutes"), SAMPLE_KINDS[data[8]], str(value), "mg/dL",
                    "", ID, serial, data[7:].hex())

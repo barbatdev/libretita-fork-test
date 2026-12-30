@@ -1,5 +1,6 @@
 import argparse
 import platform
+import re
 import sys
 import time
 from importlib.metadata import version
@@ -11,6 +12,15 @@ from serial.tools import list_ports
 from . import history
 from .drivers import load_drivers
 from .model import MeterError
+
+
+def without_home(text):
+    """Hide the home folder, which usually contains the person's name."""
+    home = str(Path.home())
+    # Windows errors double the backslashes, and Windows also accepts forward slashes.
+    for form in (home, home.replace("\\", "\\\\"), home.replace("\\", "/")):
+        text = re.sub(re.escape(form) + r"(?![\w-])", "~", str(text), flags=re.IGNORECASE)
+    return text
 
 
 def find_meters(drivers):
@@ -34,30 +44,31 @@ def read_meter(drivers, wait):
                     time.sleep(0.5)
                     port.reset_input_buffer()
                     return driver, driver.read(port)
-            except (MeterError, serial.SerialException) as error:
+            except OSError:  # includes SerialException; its text includes the port name, which may identify the meter
+                problem = (f"Veo el {driver.NAME}, pero falló la conexión. Desenchufalo, volvé a "
+                           "conectarlo y cerrá otros programas que lo usen.")
+            except MeterError as error:
                 problem = f"Veo el {driver.NAME}, pero no lo pude leer ({error}). {driver.HELP}"
         if time.monotonic() >= deadline:
             raise MeterError(problem)
         if problem != shown:
-            print(problem, "Espero...", file=sys.stderr, flush=True)
+            print(without_home(problem), "Espero...", file=sys.stderr, flush=True)
             shown = problem
         time.sleep(1)
 
 
 def import_readings(args):
+    """Save new readings and print only counts: whoever runs this, even an AI agent, sees its output."""
     saved = history.load(args.output)
     driver, incoming = read_meter(load_drivers(), args.wait)
     merged, added = history.merge(saved, incoming)
     if added:
         history.save(args.output, merged)
     print(f"{driver.NAME}: {len(added)} nuevas, {len(merged)} en total")
-    for r in added[:10]:
-        print(f"  {r.time}  {r.value} {r.unit}  {r.kind}" + (f"  pulso {r.pulse}" if r.pulse else ""))
-    if len(added) > 10:
-        print(f"  ... y {len(added) - 10} más")
-    print(f"Guardado en {args.output}")
+    if merged:
+        print(f"{'Guardado' if added else 'Tu historial está'} en {without_home(args.output)}")
     if added and not saved:
-        print("Es la primera vez: compará un par de valores con la pantalla del medidor.")
+        print("Es la primera vez: abrí el archivo y compará un par de valores con la pantalla del medidor.")
 
 
 def doctor(args):
@@ -93,6 +104,6 @@ def main():
     try:
         args.run(args)
     except (MeterError, OSError) as error:
-        sys.exit(f"Error: {error}")
+        sys.exit(f"Error: {without_home(error)}")
     except KeyboardInterrupt:
         sys.exit("Cancelado.")

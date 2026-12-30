@@ -24,6 +24,8 @@ mandatory: Never publish real readings, meter serial numbers, raw captures from 
 
 mandatory: Health data stays on the person's device unless they explicitly choose to send it, after seeing exactly what will be sent. Rationale: people must be able to trust Libretita without trusting a server.
 
+mandatory: Readings are obtained, processed and analyzed only by deterministic code. Libretita never gives them to an AI model or asks an agent to read them. People may still choose to share their own file. Rationale: results must be repeatable, and a hosted model would send health data off the device.
+
 mandatory: Send meters only documented read commands. Never probe unknown commands or send one that could write, erase or change settings. Rationale: a mistake could destroy someone's only copy of their history.
 
 mandatory: Drivers are reviewed and shipped with the project, never downloaded while it runs. Rationale: a driver can access both a device and health data.
