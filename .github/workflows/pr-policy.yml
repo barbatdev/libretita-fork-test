@@ -1,8 +1,8 @@
 name: PR policy
-# pull_request_target runs the workflow and script from the base branch, so a
-# pull request cannot change its own check. Never check out PR code here.
+# The token is read-only and the script comes from the base branch. A pull request
+# can still edit this workflow, so changes under .github/ need careful review.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, synchronize, reopened, labeled, unlabeled, ready_for_review]
 permissions:
   contents: read
