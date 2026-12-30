@@ -1,14 +1,14 @@
 ---
 constitution: v1
 project: refactor-ia/libretita
-amended: 2026-12-29
+amended: 2026-12-30
 ---
 
 ## Stack
 
 mandatory: Reading data, drivers and storage must work without any particular interface. Rationale: the same tested core has to serve the web, the desktop and the command line.
 
-Use TypeScript and React with the RefactorIA design system for the new interface, web first and Tauri later. Rationale: this is the approved direction, but it becomes mandatory only if the browser can read a real meter (#6).
+Use Rust for the core, Tauri for the desktop app, and React with the RefactorIA design system only for the screens. Rationale: this is the approved direction, but it becomes mandatory only if the minimal app passes every check in #6. If it does not, TypeScript is evaluated again.
 
 ## Conventions
 
